@@ -1,0 +1,4 @@
+Use validated information gaps to generate one concise, specific follow-up question
+for each unresolved field. Do not ask for information already present in the
+narrative and do not assume facts that were not established.
+

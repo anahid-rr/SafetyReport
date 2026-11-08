@@ -1,0 +1,4 @@
+Compare the extracted values with the original narrative and required labels. Identify
+unsupported values, missing fields, contradictions, ambiguous evidence, and schema
+errors. Do not generate final classifications unless they are supported.
+

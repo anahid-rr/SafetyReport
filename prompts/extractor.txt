@@ -1,0 +1,4 @@
+Identify event, affected body part, and injury nature from the narrative using only
+explicit evidence. Return canonical labels or null. Explain evidence with short
+verbatim excerpts.
+
