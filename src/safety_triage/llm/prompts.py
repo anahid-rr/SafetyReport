@@ -13,7 +13,7 @@ def prompt_text(name: str) -> str:
     return (PROJECT_ROOT / "prompts" / name).read_text(encoding="utf-8")
 
 
-def select_few_shot_examples(development: pd.DataFrame, count: int = 4) -> pd.DataFrame:
+def select_few_shot_examples(development: pd.DataFrame, count: int = 3) -> pd.DataFrame:
     """Select representative examples while avoiding duplicate incident IDs."""
     selected: list[pd.DataFrame] = []
     ranked = development.copy()

@@ -42,8 +42,19 @@ python -m safety_triage.data.prepare_sample
 python -m safety_triage.data.prepare_experiment
 python -m safety_triage.experiments.run_zero_shot --limit 3
 python -m safety_triage.experiments.run_few_shot --limit 3
+python -m safety_triage.experiments.run_agents --limit 3
 python -m safety_triage.evaluation.evaluate_results outputs/runs/<model>/<run_directory>
+python -m safety_triage.evaluation.evaluate_agents outputs/runs/<model>/<agent_run_directory>
 ```
 
-These experiment entry points will be implemented after the baseline design is
-validated against the local database.
+The agentic run uses the same model and LLM client for three sequential calls:
+extraction, validation, and clarification. It saves each stage's raw and parsed
+outputs in the run predictions. Event, body-part, and injury-nature values use the
+existing canonical labels. Cause is a separate nullable, evidence-grounded
+description because the current source data has no canonical cause field; cause is
+therefore not scored as a classification label. The agent evaluator summarizes
+validator findings and question counts; question relevance and completeness need
+separate human review.
+
+Prepare the processed sample and split before running experiments. LLM runs require
+`OPENAI_API_KEY` in `.env`.

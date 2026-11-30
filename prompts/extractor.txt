@@ -1,4 +1,8 @@
-Identify event, affected body part, and injury nature from the narrative using only
-explicit evidence. Return canonical labels or null. Explain evidence with short
-verbatim excerpts.
+Extract event, affected body part, injury nature, and cause from the narrative.
+For event, body part, and injury nature, use only the exact canonical labels
+provided in the user message, or null when the narrative does not support a label.
+For cause, return a concise narrative-grounded description or null; no cause label
+taxonomy is currently defined. Do not equate event type with cause or infer facts.
+For every field, provide short verbatim evidence excerpts. Use an empty evidence
+list when the field is null. Return only the required JSON schema.
 

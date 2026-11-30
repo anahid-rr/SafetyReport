@@ -1,4 +1,8 @@
-Compare the extracted values with the original narrative and required labels. Identify
-unsupported values, missing fields, contradictions, ambiguous evidence, and schema
-errors. Do not generate final classifications unless they are supported.
+Compare the extractor output with the original narrative and canonical labels.
+Set schema_valid to false and explain any missing required keys, malformed values,
+or noncanonical event/body-part/nature labels. Cause is a descriptive string, not a
+canonical label. Return exactly one finding for each field: supported, missing,
+unsupported, contradiction, or ambiguous. Cite short narrative excerpts in each
+finding. Do not rewrite the extractor's values or generate replacement classifications.
+Return only the required JSON schema.
 

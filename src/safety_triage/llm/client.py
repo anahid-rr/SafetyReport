@@ -3,7 +3,7 @@ import time
 from collections.abc import Mapping
 
 from openai import APIError, OpenAI
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from safety_triage.config import Settings
 from safety_triage.models.outputs import ExtractionOutput
@@ -39,8 +39,10 @@ class LLMClient:
         user_prompt: str,
         model: str | None = None,
         temperature: float = 0,
+        response_model: type[BaseModel] = ExtractionOutput,
+        schema_name: str = "incident_extraction",
     ) -> dict[str, object]:
-        schema = ExtractionOutput.model_json_schema()
+        schema = response_model.model_json_schema()
         last_error: Exception | None = None
         for attempt in range(self.max_retries):
             started = time.monotonic()
@@ -53,14 +55,14 @@ class LLMClient:
                     text={
                         "format": {
                             "type": "json_schema",
-                            "name": "incident_extraction",
+                            "name": schema_name,
                             "strict": True,
                             "schema": schema,
                         }
                     },
                 )
                 raw = response.output_text
-                parsed = ExtractionOutput.model_validate(json.loads(raw))
+                parsed = response_model.model_validate(json.loads(raw))
                 return {
                     "status": "ok",
                     "raw_output": raw,

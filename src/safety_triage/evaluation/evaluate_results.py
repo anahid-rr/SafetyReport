@@ -7,9 +7,9 @@ import pandas as pd
 from sklearn.metrics import accuracy_score, f1_score
 
 FIELD_MAP = {
-    "event_title": "EventTitle",
-    "part_of_body_title": "Part_of_Body_Title",
-    "nature_title": "NatureTitle",
+    "event_title": "event_title",
+    "part_of_body_title": "part_of_body_title",
+    "nature_title": "nature_title",
 }
 
 
@@ -37,13 +37,25 @@ def evaluate_run(run_directory: Path) -> dict[str, object]:
         ]
         unknown = sum(value not in set(actual) for value in predicted if value is not None)
         null_count = sum(value is None for value in predicted)
+        scored = [
+            (actual_value, predicted_value)
+            for actual_value, predicted_value in zip(actual, predicted)
+            if predicted_value is not None
+        ]
+        actual_scored = [actual_value for actual_value, _ in scored]
+        predicted_scored = [predicted_value for _, predicted_value in scored]
 
         metrics["fields"][field] = {
-            "accuracy": accuracy_score(actual, predicted),
+            "accuracy": accuracy_score(actual_scored, predicted_scored),
             "macro_f1": f1_score(
-                actual, predicted, labels=list(dict.fromkeys(actual)), average="macro"
+                actual_scored,
+                predicted_scored,
+                labels=list(dict.fromkeys(actual_scored)),
+                average="macro",
             ),
-            "weighted_f1": f1_score(actual, predicted, average="weighted", zero_division=0),
+            "weighted_f1": f1_score(
+                actual_scored, predicted_scored, average="weighted", zero_division=0
+            ),
             "unknown_label_count": unknown,
             "null_count": null_count,
             "valid_output_count": len(valid),
@@ -79,7 +91,19 @@ def bootstrap_metric(
         sample = [values[index] for index in rng.integers(0, len(values), len(values))]
         actual = [row["ground_truth"][column] for row in sample]
         predicted = [row["predicted"].get(field) for row in sample]
-        scores.append(f1_score(actual, predicted, average="macro", zero_division=0))
+        scored = [
+            (actual_value, predicted_value)
+            for actual_value, predicted_value in zip(actual, predicted)
+            if predicted_value is not None
+        ]
+        scores.append(
+            f1_score(
+                [actual_value for actual_value, _ in scored],
+                [predicted_value for _, predicted_value in scored],
+                average="macro",
+                zero_division=0,
+            )
+        )
     return tuple(float(value) for value in np.quantile(scores, [0.025, 0.975]))
 
 
