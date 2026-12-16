@@ -1,0 +1,121 @@
+## Task
+
+Extract the following three classification fields from the incident narrative:
+
+- `event_title`
+- `part_of_body_title`
+- `nature_title`
+
+Use only the exact canonical labels supplied for each field. Return `null` when the narrative does not support a classification. Never create, paraphrase, or modify a canonical label.
+
+## General classification rules
+
+- Classify based on the entire incident narrative.
+- Identify the actual incident mechanism, injured body region, and reported injury or illness.
+- Keep the three fields independent:
+  - `event_title`: how the incident occurred.
+  - `part_of_body_title`: the body region injured.
+  - `nature_title`: the injury or illness sustained.
+- Do not infer one field from another.
+- Do not invent missing details or rely on assumptions.
+- Apply the project-specific grouping rules below.
+- Prefer a specific supported canonical label over a broad or unspecified category.
+- Do not use `Other / Unspecified` or `Other / Multiple / Trunk` simply because the narrative is complex or contains several details.
+
+## 1. Event classification
+
+Classify the initiating event or mechanism, not the resulting injury.
+
+Apply these rules:
+
+- **Fall:** Use when the initiating event involves slipping, tripping, losing footing, or falling. If a worker falls and subsequently strikes a surface, classify the initiating event as Fall.
+- **Struck:** Use when a person or object directly hits or impacts the worker. This includes being hit, struck, or shot by another person or object. If the impact causes the worker to fall, classify the event as Struck when the impact initiated the incident.
+- **Caught/Caught-between:** Use when the worker is caught, pinched, trapped, entangled, or compressed between or within objects as part of the initiating mechanism.
+- **Overexertion/Bodily Motion:** Use when physical effort, lifting, pushing, pulling, twisting, bending, reaching, repetitive movement, or another bodily motion initiates the incident. Do not automatically classify these cases as Other/Unspecified.
+- **Exposure/Contact:** Use for explicit contact or exposure involving bites, stings, hot or cold substances, fire, electricity, harmful substances, or other non-impact contact.
+- Do not classify a direct strike as Exposure/Contact.
+- Do not classify a worker as Caught/Caught-between merely because they become trapped as a consequence of a fall or impact.
+- Distinguish between being struck by an object and being caught or compressed by an object. Direct impact indicates Struck; entrapment or compression indicates Caught/Caught-between.
+- If the initiating mechanism cannot be determined from the narrative, use Other/Unspecified.
+
+## 2. Body part classification
+
+Identify the injured anatomical region from the explicit injury locations in the narrative.
+
+Apply these rules in order:
+
+1. Identify every explicitly reported injured body location.
+2. Map each location to its corresponding canonical body-region label.
+3. If only one anatomical region is injured, select its specific canonical label.
+4. If multiple named locations belong to the same canonical body-region group, select that group.
+5. If injuries involve multiple distinct canonical body-region groups, use Other/Multiple/Trunk.
+6. Use Other/Multiple/Trunk for a single injury location only when the location genuinely belongs to that category under the supplied classification taxonomy.
+7. If no injured body region can be identified, return null.
+
+Additional rules:
+
+- Back is classified as Back when the back is the explicitly identified injured region.
+- Shoulder is classified as Shoulder when the shoulder is the explicitly identified injured region.
+- Arm is classified as Arm when the arm is the explicitly identified injured region.
+- Leg or hip is classified as Leg/Hip when that is the explicitly identified injured region.
+- Neck is classified as Neck when the neck is the explicitly identified injured region.
+- Jaw, chin, ears, and scalp belong to Head/Face.
+- Do not replace a specific anatomical region with Other/Multiple/Trunk merely because the injury is serious, the narrative contains multiple injury descriptions, or the mechanism involves several actions.
+- Multiple injury types affecting the same body region do not constitute multiple injured body regions.
+- Do not infer an injured body part from the type or severity of injury.
+- Do not select only the first or most prominent location when multiple distinct body regions are explicitly injured.
+- If the location is ambiguous and cannot be reliably mapped to a canonical label, return null.
+
+### Anatomical mapping and evidence
+
+### Specific anatomical location takes priority
+
+- When the narrative identifies one injured anatomical region, select its corresponding specific canonical label. Do not use `Other / Multiple / Trunk` as a general fallback.
+- Do not classify an injury as `Other / Multiple / Trunk` simply because the narrative describes multiple injuries, symptoms, or injury types.
+- Multiple injuries involving the same anatomical region still represent one body region.
+- Use `Other / Multiple / Trunk` only when the narrative and the dataset taxonomy support that category. Do not use it merely because the description is detailed or contains several body-related terms.
+- Keep anatomically distinct regions separate:
+  - Neck is not Head / Face.
+  - Shoulder is not automatically Arm.
+  - Back should map to Back when explicitly identified.
+  - Leg / Hip should map to Leg / Hip when explicitly identified.
+  - Head / Face should be selected when the injury location is explicitly in that region.
+
+## 3. Nature classification
+
+Classify the reported injury or illness using the supplied canonical nature labels.
+
+First identify all explicitly reported injuries and illnesses. Then apply the following project-specific precedence when multiple injury types are reported:
+
+1. Other/Traumatic
+2. Fracture
+3. Amputation/Avulsion
+4. Cut/Laceration/Puncture
+5. Burn/Corrosion
+6. Sprain/Strain/Tear
+7. Exposure/Environmental
+
+Additional rules:
+
+- Use Other/Traumatic when the reported injuries correspond to the dataset's traumatic injury categories, including intracranial injuries, brain injuries, multiple traumatic injuries, internal injuries, contusions, dislocations, and other traumatic injuries.
+- If both a fracture and an injury belonging to Other/Traumatic are explicitly reported, select Other/Traumatic.
+- The presence of a fracture does not automatically make Fracture the correct classification when another reported injury has higher precedence under the project-specific rules.
+- Do not select Fracture merely because the narrative mentions a serious impact, bone pain, suspected fracture, or possible fracture.
+- Require explicit evidence of an actual fracture.
+- A statement that an injury occurred without a skull fracture is not evidence of a fracture.
+- Electrical burns should be classified as Burn/Corrosion.
+- Electric shock or electrocution without a reported burn, frostbite, heat illness, poisoning, and anaphylaxis from an allergen should be classified as Exposure/Environmental.
+- Do not infer a nature classification from the event mechanism or body part.
+- If the narrative does not support a nature classification, return null.
+
+## Output requirements
+
+Return only valid JSON containing exactly these three fields:
+
+- `event_title`
+- `part_of_body_title`
+- `nature_title`
+
+Each field must contain an exact canonical label or null.
+
+Do not include explanations, additional fields, Markdown, or text outside the JSON.

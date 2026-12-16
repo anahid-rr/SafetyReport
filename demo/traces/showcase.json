@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "description": "Prerecorded outputs from the existing extractor-validator-clarifier run; no live calls are made during replay.",
+  "source_run": "agents_20261130T044037Z",
+  "source_model": "gpt-5.4-mini",
+  "source_sample_sha256": "0ad3ba31c32995a7732c075237b2316f0695a23344efac11824fab5473c4cf18",
+  "scenarios": [
+    {
+      "scenario_id": "box-handling-strain",
+      "title": "Box-handling lower-back strain",
+      "incident_id": "2025077000",
+      "source": "Held-out workplace incident dataset",
+      "recorded_at": "2026-11-30T04:46:59.097527+00:00",
+      "narrative": "An employee was delivering a box to a customer. They assisted the customer with moving the box containing a playground apparatus when the box broke open, causing the employee to lose their grip and strain their lower back.",
+      "source_approach": "agents",
+      "extraction": {
+        "event_title": "Overexertion / Bodily Motion",
+        "part_of_body_title": "Back",
+        "nature_title": "Sprain / Strain / Tear",
+        "cause": "The employee strained their lower back while assisting the customer with moving a box that broke open and caused them to lose their grip.",
+        "evidence": {
+          "event_title": [
+            "assisted the customer with moving the box",
+            "lose their grip and strain their lower back"
+          ],
+          "part_of_body_title": [
+            "lower back"
+          ],
+          "nature_title": [
+            "strain their lower back"
+          ],
+          "cause": [
+            "the box broke open, causing the employee to lose their grip and strain their lower back"
+          ]
+        }
+      },
+      "validation": {
+        "schema_valid": true,
+        "schema_errors": [],
+        "field_findings": [
+          {
+            "field": "event_title",
+            "status": "supported",
+            "explanation": "The narrative describes a bodily motion/handling incident while moving the box and losing grip, which fits the selected event label.",
+            "evidence": [
+              "\"assisted the customer with moving the box\"",
+              "\"causing the employee to lose their grip and strain their lower back\""
+            ]
+          },
+          {
+            "field": "part_of_body_title",
+            "status": "supported",
+            "explanation": "The injured area is explicitly the lower back, which matches the selected body-part label.",
+            "evidence": [
+              "\"strain their lower back\""
+            ]
+          },
+          {
+            "field": "nature_title",
+            "status": "supported",
+            "explanation": "The injury is described as a strain, which matches the selected nature label.",
+            "evidence": [
+              "\"strain their lower back\""
+            ]
+          },
+          {
+            "field": "cause",
+            "status": "supported",
+            "explanation": "The cause string is a descriptive summary of the incident and is supported by the narrative.",
+            "evidence": [
+              "\"the box broke open, causing the employee to lose their grip and strain their lower back\""
+            ]
+          }
+        ]
+      },
+      "follow_up_questions": [],
+      "errors": [],
+      "status": "ok",
+      "stages": [
+        {
+          "name": "extractor",
+          "status": "ok",
+          "latency_seconds": 3.063,
+          "output": {
+            "event_title": "Overexertion / Bodily Motion",
+            "part_of_body_title": "Back",
+            "nature_title": "Sprain / Strain / Tear",
+            "cause": "The employee strained their lower back while assisting the customer with moving a box that broke open and caused them to lose their grip.",
+            "evidence": {
+              "event_title": [
+                "assisted the customer with moving the box",
+                "lose their grip and strain their lower back"
+              ],
+              "part_of_body_title": [
+                "lower back"
+              ],
+              "nature_title": [
+                "strain their lower back"
+              ],
+              "cause": [
+                "the box broke open, causing the employee to lose their grip and strain their lower back"
+              ]
+            }
+          }
+        },
+        {
+          "name": "validator",
+          "status": "ok",
+          "latency_seconds": 2.421,
+          "output": {
+            "schema_valid": true,
+            "schema_errors": [],
+            "field_findings": [
+              {
+                "field": "event_title",
+                "status": "supported",
+                "explanation": "The narrative describes a bodily motion/handling incident while moving the box and losing grip, which fits the selected event label.",
+                "evidence": [
+                  "\"assisted the customer with moving the box\"",
+                  "\"causing the employee to lose their grip and strain their lower back\""
+                ]
+              },
+              {
+                "field": "part_of_body_title",
+                "status": "supported",
+                "explanation": "The injured area is explicitly the lower back, which matches the selected body-part label.",
+                "evidence": [
+                  "\"strain their lower back\""
+                ]
+              },
+              {
+                "field": "nature_title",
+                "status": "supported",
+                "explanation": "The injury is described as a strain, which matches the selected nature label.",
+                "evidence": [
+                  "\"strain their lower back\""
+                ]
+              },
+              {
+                "field": "cause",
+                "status": "supported",
+                "explanation": "The cause string is a descriptive summary of the incident and is supported by the narrative.",
+                "evidence": [
+                  "\"the box broke open, causing the employee to lose their grip and strain their lower back\""
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "clarifier",
+          "status": "ok",
+          "latency_seconds": 1.938,
+          "output": {
+            "questions": []
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "uncertain-injury-nature",
+      "title": "Unclear injury nature",
+      "incident_id": "20251010224",
+      "source": "Held-out workplace incident dataset",
+      "recorded_at": "2026-11-30T04:46:59.097527+00:00",
+      "narrative": "An employee was lifting a box of produce in the backroom area when she suffered pain in her lower back and was unable to stand, resulting in hospitalization.",
+      "source_approach": "agents",
+      "extraction": {
+        "event_title": "Overexertion / Bodily Motion",
+        "part_of_body_title": "Back",
+        "nature_title": "Sprain / Strain / Tear",
+        "cause": "Lifting a box of produce in the backroom area",
+        "evidence": {
+          "event_title": [
+            "lifting a box"
+          ],
+          "part_of_body_title": [
+            "lower back"
+          ],
+          "nature_title": [
+            "suffered pain in her lower back",
+            "was unable to stand"
+          ],
+          "cause": [
+            "lifting a box of produce in the backroom area"
+          ]
+        }
+      },
+      "validation": {
+        "schema_valid": false,
+        "schema_errors": [
+          "Extractor output includes an extra top-level key 'evidence' not requested by the validation schema.",
+          "Field 'cause' is present in the extractor output but is not one of the required validated fields in this schema."
+        ],
+        "field_findings": [
+          {
+            "field": "event_title",
+            "status": "supported",
+            "explanation": "The narrative describes a lifting-related exertion injury, which matches the selected event label.",
+            "evidence": [
+              "\"was lifting a box of produce\"",
+              "\"suffered pain in her lower back\""
+            ]
+          },
+          {
+            "field": "part_of_body_title",
+            "status": "supported",
+            "explanation": "The injury is explicitly to the lower back, which supports the back body-part label.",
+            "evidence": [
+              "\"pain in her lower back\""
+            ]
+          },
+          {
+            "field": "nature_title",
+            "status": "ambiguous",
+            "explanation": "The narrative states pain and inability to stand, but does not explicitly describe a sprain/strain/tear or any other canonical nature label, so the injury nature is not directly supported.",
+            "evidence": [
+              "\"suffered pain in her lower back\"",
+              "\"was unable to stand\""
+            ]
+          },
+          {
+            "field": "cause",
+            "status": "supported",
+            "explanation": "The cause text is directly stated in the narrative as the lifting activity in the backroom.",
+            "evidence": [
+              "\"was lifting a box of produce in the backroom area\""
+            ]
+          }
+        ]
+      },
+      "follow_up_questions": [
+        {
+          "field": "nature_title",
+          "question": "What was the specific injury nature (for example, strain, sprain, tear, or contusion)?"
+        }
+      ],
+      "errors": [],
+      "status": "ok",
+      "stages": [
+        {
+          "name": "extractor",
+          "status": "ok",
+          "latency_seconds": 1.156,
+          "output": {
+            "event_title": "Overexertion / Bodily Motion",
+            "part_of_body_title": "Back",
+            "nature_title": "Sprain / Strain / Tear",
+            "cause": "Lifting a box of produce in the backroom area",
+            "evidence": {
+              "event_title": [
+                "lifting a box"
+              ],
+              "part_of_body_title": [
+                "lower back"
+              ],
+              "nature_title": [
+                "suffered pain in her lower back",
+                "was unable to stand"
+              ],
+              "cause": [
+                "lifting a box of produce in the backroom area"
+              ]
+            }
+          }
+        },
+        {
+          "name": "validator",
+          "status": "ok",
+          "latency_seconds": 1.609,
+          "output": {
+            "schema_valid": false,
+            "schema_errors": [
+              "Extractor output includes an extra top-level key 'evidence' not requested by the validation schema.",
+              "Field 'cause' is present in the extractor output but is not one of the required validated fields in this schema."
+            ],
+            "field_findings": [
+              {
+                "field": "event_title",
+                "status": "supported",
+                "explanation": "The narrative describes a lifting-related exertion injury, which matches the selected event label.",
+                "evidence": [
+                  "\"was lifting a box of produce\"",
+                  "\"suffered pain in her lower back\""
+                ]
+              },
+              {
+                "field": "part_of_body_title",
+                "status": "supported",
+                "explanation": "The injury is explicitly to the lower back, which supports the back body-part label.",
+                "evidence": [
+                  "\"pain in her lower back\""
+                ]
+              },
+              {
+                "field": "nature_title",
+                "status": "ambiguous",
+                "explanation": "The narrative states pain and inability to stand, but does not explicitly describe a sprain/strain/tear or any other canonical nature label, so the injury nature is not directly supported.",
+                "evidence": [
+                  "\"suffered pain in her lower back\"",
+                  "\"was unable to stand\""
+                ]
+              },
+              {
+                "field": "cause",
+                "status": "supported",
+                "explanation": "The cause text is directly stated in the narrative as the lifting activity in the backroom.",
+                "evidence": [
+                  "\"was lifting a box of produce in the backroom area\""
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "clarifier",
+          "status": "ok",
+          "latency_seconds": 1.203,
+          "output": {
+            "questions": [
+              {
+                "field": "nature_title",
+                "question": "What was the specific injury nature (for example, strain, sprain, tear, or contusion)?"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

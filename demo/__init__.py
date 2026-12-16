@@ -1,0 +1,1 @@
+"""Safety Intelligence showcase application."""

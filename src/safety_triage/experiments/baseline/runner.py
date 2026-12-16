@@ -11,12 +11,12 @@ from safety_triage.experiments.baseline.data import (
     load_baseline_data,
 )
 from safety_triage.experiments.baseline.output import create_run_directory, write_run_output
+from safety_triage.llm import LLMClient
 from safety_triage.llm.prompts import (
     format_examples,
     prompt_text,
     select_few_shot_examples,
 )
-from safety_triage.llm import LLMClient
 
 
 def build_user_prompt(
@@ -40,6 +40,7 @@ def predict_record(
     client: LLMClient,
     record,
     approach: str,
+    split: str,
     system_prompt: str,
     user_prompt: str,
     labels_by_field: dict[str, list[str]],
@@ -53,7 +54,7 @@ def predict_record(
     return {
         "id": str(record["ID"]),
         "approach": approach,
-        "split": "held_out",
+        "split": split,
         "ground_truth": {field: record[column] for field, column in FIELD_MAP.items()},
         **result,
         "predicted": parsed,
@@ -67,19 +68,21 @@ def predict_record(
     }
 
 
-def run_baseline(approach: str, limit: int | None = None) -> Path:
+def run_baseline(
+    approach: str,
+    limit: int | None = None,
+    split: str = "held_out",
+    seed: int = 7374,
+) -> Path:
     """Execute one baseline approach and save its manifest and predictions."""
     settings = Settings()
-    development, records, labels = load_baseline_data(limit)
+    development, records, labels = load_baseline_data(limit, split, seed)
     labels_by_field = labels_by_output_field(labels)
 
     prompt_file = "few_shot.txt" if approach == "few_shot" else "zero_shot.txt"
     system_prompt = prompt_text(prompt_file)
-    demonstrations = (
-        format_examples(select_few_shot_examples(development))
-        if approach == "few_shot"
-        else ""
-    )
+    examples = select_few_shot_examples(development) if approach == "few_shot" else development.head(0)
+    demonstrations = format_examples(examples) if approach == "few_shot" else ""
 
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_directory = create_run_directory(settings, approach, run_id)
@@ -97,12 +100,28 @@ def run_baseline(approach: str, limit: int | None = None) -> Path:
                 client,
                 record,
                 approach,
+                split,
                 system_prompt,
                 user_prompt,
                 labels_by_field,
             )
         )
 
-    write_run_output(run_directory, settings, approach, system_prompt, records, rows)
+    write_run_output(
+        run_directory,
+        settings,
+        approach,
+        system_prompt,
+        records,
+        rows,
+        metadata={
+            "target_split": split,
+            "selection_seed": seed if split == "development" else None,
+            "selection_strategy": (
+                "seeded_label_coverage" if split == "development" else "first_n"
+            ),
+            "few_shot_example_ids": examples["ID"].astype(str).tolist(),
+        },
+    )
     print(f"Saved {len(rows)} {approach} predictions to {run_directory}")
     return run_directory

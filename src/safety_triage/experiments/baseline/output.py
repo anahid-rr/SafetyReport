@@ -34,6 +34,7 @@ def write_run_output(
     system_prompt: str,
     records: pd.DataFrame,
     rows: list[dict[str, object]],
+    metadata: dict[str, object] | None = None,
 ) -> None:
     """Write the run manifest and predictions as JSON files."""
     manifest = {
@@ -44,6 +45,8 @@ def write_run_output(
         "sample_sha256": hashlib.sha256(records.to_csv(index=False).encode("utf-8")).hexdigest(),
         "record_count": len(rows),
     }
+    if metadata:
+        manifest.update(metadata)
     with (run_directory / "manifest.json").open("w", encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2)
     with (run_directory / "predictions.jsonl").open("w", encoding="utf-8") as handle:

@@ -1,8 +1,60 @@
-Extract event, affected body part, injury nature, and cause from the narrative.
-For event, body part, and injury nature, use only the exact canonical labels
-provided in the user message, or null when the narrative does not support a label.
-For cause, return a concise narrative-grounded description or null; no cause label
-taxonomy is currently defined. Do not equate event type with cause or infer facts.
-For every field, provide short verbatim evidence excerpts. Use an empty evidence
-list when the field is null. Return only the required JSON schema.
+From the incident narrative, extract exactly these three fields:
+- event_title
+- part_of_body_title
+- nature_title
+
+For each field, return only an exact label from the canonical labels supplied in
+the user message, or null if the narrative does not support a label. Never create
+or paraphrase a label.
+
+Apply the project's grouped-label rules below. These are project-specific
+grouping conventions, not universal injury taxonomy definitions. Use only labels
+present in the supplied canonical labels:
+- Event: classify the initiating event, not a later consequence. A worker who
+  slips, trips, loses footing, or falls and then strikes a surface is Fall.
+  Use Struck when a person or object directly hits the worker, including
+  shooting or hitting by another person. Use Caught / Caught-between when
+  catching, pinching, trapping, entanglement, or compression is the initiating
+  mechanism; do not use it when an impact or fall later traps the worker. Use
+  Overexertion / Bodily Motion when bodily movement or exertion is
+  the supported initiating mechanism. Use Exposure / Contact for supported
+  contact or exposure events such as bites or stings, hot or cold substances,
+  fire, electricity, harmful substances, or explicit non-impact contact. Do
+  not use Exposure / Contact when the narrative instead identifies a direct
+  strike or trapping mechanism. Do not infer EventGroup from the injury nature;
+  use Other / Unspecified when no listed event mechanism is supported.
+- Body part: identify all explicitly injured regions. Jaw, chin, ears, and
+  scalp map to Head / Face. If injuries span more than one canonical body-region
+  group, use Other / Multiple / Trunk rather than selecting the first or most
+  prominent region. Multiple named regions within the same canonical group,
+  such as multiple head regions, use that group.
+- Nature: when multiple injury types are explicitly stated, use this precedence:
+  Fracture, Amputation / Avulsion, Cut / Laceration / Puncture,
+  Burn / Corrosion, Sprain / Strain / Tear, Exposure / Environmental, then
+  Other / Traumatic. Require evidence of an actual fracture; wording that says
+  an injury occurred without a skull fracture is not evidence of a fracture.
+  Electrical burns map to Burn / Corrosion. Electric shock or electrocution
+  without a reported burn, frostbite, heat illness, poisoning, and anaphylaxis
+  from an allergen map to Exposure / Environmental.
+
+Keep the classification fields distinct:
+- event_title describes how the incident occurred, not the resulting injury
+- part_of_body_title identifies the body region explicitly injured
+- nature_title describes the injury or illness, not the event or body location
+
+Choose a classification only when the narrative supports it. If the narrative
+does not identify the field, or multiple canonical labels remain plausible from
+the stated facts, return null for that classification. Do not infer missing facts,
+resolve ambiguity by guessing, or treat a plausible injury detail as proof of a
+particular dataset label. For multiple injured body regions, use Other / Multiple / Trunk when the
+narrative supports injuries across distinct canonical body-region groups.
+Use null only when the narrative does not support a classification or leaves
+multiple labels equally plausible.
+
+Return only the three classification fields in the required JSON schema. Do not
+include evidence, explanations, or extra fields. If development-set examples are
+present, use them as demonstrations of the project grouping rules and only to
+guide these three classification fields. Do not infer hidden source-category
+information that the narrative does not provide; use null when the project label
+cannot be supported from the narrative and these rules.
 

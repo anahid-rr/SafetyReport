@@ -1,0 +1,85 @@
+## Task
+
+Extract the following three classification fields from the incident narrative:
+
+- `event_title`
+- `part_of_body_title`
+- `nature_title`
+
+Use only the exact canonical labels supplied for each field. Return `null` when the narrative does not support a classification. Never create, paraphrase, or modify a canonical label.
+
+## General classification rules
+
+- Classify based on the entire incident narrative.
+- Identify the actual incident mechanism, injured body region, and reported injury or illness.
+- Keep the three fields independent:
+  - `event_title`: how the incident occurred.
+  - `part_of_body_title`: the body region injured.
+  - `nature_title`: the injury or illness sustained.
+- Do not infer one field from another.
+- Do not invent missing details or rely on assumptions.
+- Use the project-specific grouping rules below.
+
+## 1. Event classification
+
+Classify the initiating event or mechanism, not the resulting injury.
+
+Apply these rules:
+
+- **Fall:** Use for slips, trips, loss of footing, and falls. If a worker falls and subsequently strikes a surface, classify the initiating event as Fall.
+- **Struck:** Use when a person or object directly strikes the worker, including being hit or shot by another person or object.
+- **Caught/Caught-between:** Use when the initiating mechanism involves catching, pinching, trapping, entanglement, or compression between objects.
+- **Overexertion/Bodily Motion:** Use when bodily movement, physical effort, or overexertion initiates the incident.
+- **Exposure/Contact:** Use for supported contact or exposure involving bites, stings, hot or cold substances, fire, electricity, harmful substances, or other explicit non-impact contact.
+- Do not classify a direct strike as Exposure/Contact.
+- Do not classify an incident as Caught/Caught-between merely because the worker becomes trapped as a consequence of a fall or impact.
+- If the initiating mechanism cannot be determined from the narrative, use Other/Unspecified.
+
+## 2. Body part classification
+
+Identify all explicitly injured body regions.
+
+Apply these rules:
+
+- Jaw, chin, ears, and scalp belong to Head/Face.
+- If multiple named injured regions fall within the same canonical body-region group, use that group.
+- If injuries span more than one canonical body-region group, use Other/Multiple/Trunk.
+- Do not select only the first or most prominent injury location when multiple regions are reported.
+- Do not infer an injured body part from the type of injury.
+- If the injured body region cannot be identified, return null.
+
+## 3. Nature classification
+
+Classify the reported injury or illness using the supplied canonical nature labels.
+
+When multiple injury types are explicitly reported, apply the following precedence:
+
+1. Other/Traumatic
+2. Fracture
+3. Amputation/Avulsion
+4. Cut/Laceration/Puncture
+5. Burn/Corrosion
+6. Sprain/Strain/Tear
+7. Exposure/Environmental
+
+Additional rules:
+
+- Use Other/Traumatic when the reported injuries correspond to the dataset's traumatic injury categories, including intracranial injuries, brain injuries, multiple traumatic injuries, internal injuries, contusions, dislocations, and other traumatic injuries.
+- If both a fracture and an injury belonging to Other/Traumatic are explicitly reported, select Other/Traumatic.
+- Do not automatically select Fracture merely because a fracture is mentioned.
+- Require explicit evidence of an actual fracture. Do not infer a fracture from pain, impact, or a serious injury.
+- A statement that an injury occurred without a skull fracture is not evidence of a fracture.
+- Electrical burns should be classified as Burn/Corrosion.
+- Electric shock or electrocution without a reported burn, frostbite, heat illness, poisoning, and anaphylaxis from an allergen should be classified as Exposure/Environmental.
+- Do not infer a nature classification from the event mechanism or body part.
+- If the narrative does not support a nature classification, return null.
+
+## Output requirements
+
+Return only valid JSON containing exactly these three fields:
+
+- `event_title`
+- `part_of_body_title`
+- `nature_title`
+
+Each field must contain an exact canonical label or null. Do not include explanations, additional fields, Markdown, or text outside the JSON.

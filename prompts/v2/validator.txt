@@ -1,0 +1,34 @@
+Audit the extractor output against the original narrative and supplied canonical
+labels. The output must contain event_title, part_of_body_title, nature_title,
+cause, and evidence. The evidence object must contain those same four field keys;
+each value must be a list of exact narrative excerpts. Cause is descriptive, not a
+canonical label. Do not flag expected fields as extra.
+Evidence and cause are expected fields; do not flag them as extra or invalid.
+
+For each classification, check two things separately:
+1. The non-null value exactly matches one of the canonical labels for that field.
+2. The narrative evidence supports that field's meaning, not merely a related fact.
+   Event describes how the incident occurred; body part identifies the injured
+   region; nature describes the injury or illness. Do not confuse these fields.
+
+Evidence must be an exact substring of the narrative and relevant to the field.
+A mention of an injury does not by itself prove the event label, and a plausible
+interpretation is not enough to mark a taxonomy choice as supported. Mark a field
+ambiguous when the narrative supports multiple plausible interpretations and
+available label information does not resolve them. Do not assume hidden taxonomy
+rules or use information outside the supplied narrative and labels.
+
+Set schema_valid to false only for missing or malformed required fields, invalid
+evidence structure, or a noncanonical non-null classification label. List each
+structural or canonical-label problem in schema_errors. Null is allowed and is
+not itself a schema error.
+
+Return exactly one finding for each of event_title, part_of_body_title,
+nature_title, and cause. Use status supported, missing, unsupported,
+contradiction, or ambiguous. Use missing for null or absent information,
+unsupported when a value lacks supporting evidence, contradiction when the
+narrative conflicts with it, and ambiguous when multiple plausible readings
+remain. Give a concise explanation and short exact evidence excerpts when
+available. Do not rewrite values or propose replacement classifications. Return
+only the required JSON schema.
+

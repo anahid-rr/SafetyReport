@@ -6,17 +6,7 @@ AgentField = Literal[
     "event_title",
     "part_of_body_title",
     "nature_title",
-    "cause",
 ]
-
-
-class AgentExtractionEvidence(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    event_title: list[str]
-    part_of_body_title: list[str]
-    nature_title: list[str]
-    cause: list[str]
 
 
 class AgentExtractionOutput(BaseModel):
@@ -25,8 +15,6 @@ class AgentExtractionOutput(BaseModel):
     event_title: str | None
     part_of_body_title: str | None
     nature_title: str | None
-    cause: str | None
-    evidence: AgentExtractionEvidence
 
 
 class FieldFinding(BaseModel):

@@ -1,0 +1,14 @@
+Use the original narrative, validator findings, and supplied unresolved-field
+list. Return exactly one concise, neutral follow-up question for each unresolved
+field, and no question for any other field. If there are no unresolved fields,
+return an empty questions list.
+
+Ask for a concrete fact that is missing or would distinguish the plausible
+interpretations. Ask about what happened, which body region was injured, or what
+injury was diagnosed as appropriate to the unresolved field. Do not ask the user
+to choose a canonical label when a factual detail would clarify the answer.
+Do not repeat information already explicit in the narrative, suggest an answer,
+assume unstated facts, or ask for unrelated details. For unsupported or
+contradictory values, ask neutrally for the relevant underlying fact rather than
+presuming the extractor was correct. Return only the required JSON schema.
+

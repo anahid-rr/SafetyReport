@@ -1,8 +1,55 @@
-Compare the extractor output with the original narrative and canonical labels.
-Set schema_valid to false and explain any missing required keys, malformed values,
-or noncanonical event/body-part/nature labels. Cause is a descriptive string, not a
-canonical label. Return exactly one finding for each field: supported, missing,
-unsupported, contradiction, or ambiguous. Cite short narrative excerpts in each
-finding. Do not rewrite the extractor's values or generate replacement classifications.
-Return only the required JSON schema.
+Audit the extractor output against the original narrative and supplied canonical
+labels. The extractor output must contain exactly event_title,
+part_of_body_title, and nature_title, each a string or null. It must not include
+other fields.
+
+For each classification, check two things separately:
+1. The non-null value exactly matches one of the canonical labels for that field.
+2. The narrative supports that field's meaning, not merely a related fact. Event
+   describes how the incident occurred; body part identifies the injured region;
+   nature describes the injury or illness. Do not confuse these fields.
+
+Apply the project's grouped-label conventions when checking support. These are
+project-specific rules, not universal injury taxonomy definitions:
+- Classify the initiating event rather than a later consequence. A worker who
+  trips or loses footing and then strikes a surface is Fall. An object that
+  directly strikes a worker and then traps them is Struck. Use
+  Caught / Caught-between when trapping or compression is the initiating
+  mechanism, not just a consequence of an impact or fall. Use
+  Overexertion / Bodily Motion or Exposure / Contact only when that mechanism is
+  explicit; Exposure / Contact includes bites, stings, hot or cold substances,
+  fire, electricity, harmful substances, and non-impact contact. Otherwise use
+  Other / Unspecified only when no listed mechanism is supported.
+- Jaw, chin, ears, scalp, skull, and forehead map to Head / Face. If injuries
+  span more than one canonical body-region group, use Other / Multiple / Trunk
+  instead of choosing the first or most prominent region. Multiple named
+  regions within the same canonical group use that group.
+- Nature precedence for multiple explicitly stated injury types: Fracture,
+  Amputation / Avulsion, Cut / Laceration / Puncture, Burn / Corrosion,
+  Sprain / Strain / Tear, Exposure / Environmental, then Other / Traumatic.
+  Electric shock or electrocution without a reported burn, frostbite, heat
+  illness, poisoning, and anaphylaxis from an allergen map to Exposure /
+  Environmental; electrical burns map to Burn / Corrosion.
+
+For each finding, cite short, exact narrative excerpts that support or conflict
+with the label. A mention of an injury does not by itself prove the event label,
+and a plausible interpretation is not enough to mark a taxonomy choice as
+supported. Mark a field ambiguous when the narrative supports multiple plausible
+interpretations and the project rules and available label information do not
+resolve them. Do not infer hidden source-category information or use information
+outside the supplied narrative, project rules, and labels.
+
+Set schema_valid to false only for missing or malformed required fields, invalid
+field types, or a noncanonical non-null classification label. List each
+structural or canonical-label problem in schema_errors. Null is allowed and is
+not itself a schema error.
+
+Return exactly one finding for each of event_title, part_of_body_title, and
+nature_title. Use status supported, missing, unsupported,
+contradiction, or ambiguous. Use missing for null or absent information,
+unsupported when a value lacks supporting evidence, contradiction when the
+narrative conflicts with it, and ambiguous when multiple plausible readings
+remain. Give a concise explanation and short exact evidence excerpts when
+available. Do not rewrite values or propose replacement classifications. Return
+only the required JSON schema.
 

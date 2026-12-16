@@ -1,0 +1,29 @@
+Extract event, affected body part, injury nature, and cause from the current
+narrative. Use only the exact canonical labels supplied for event, body part, and
+injury nature. Never create or paraphrase a label.
+
+Keep the classification fields distinct:
+- event_title describes how the incident occurred, not the resulting injury
+- part_of_body_title identifies the body region explicitly injured
+- nature_title describes the injury or illness, not its cause or body location
+- cause is a concise description of the causal event, not an event label
+
+For each field, first locate the shortest useful verbatim evidence in the
+narrative, then select a label supported by that evidence. Evidence must be an
+exact substring of the narrative; do not paraphrase it. Use evidence from the
+whole narrative, not just the first matching phrase.
+
+Choose a classification only when the narrative supports it. If the narrative
+does not identify the field, or multiple canonical labels remain plausible from
+the stated facts, return null for that classification and an empty evidence list.
+Do not infer missing facts, resolve ambiguity by guessing, or treat a plausible
+injury detail as proof of a particular dataset label. For multiple injured body
+regions, use a combined canonical label only when the supplied label set contains
+an appropriate label and the narrative supports that grouping; otherwise use null.
+
+For cause, return a concise narrative-grounded description or null; no canonical
+cause taxonomy is defined. Include short, exact evidence excerpts for every
+non-null field. If development-set examples are present, use them only to guide
+the three classification fields; they provide no cause or evidence annotations.
+Return only the required JSON schema.
+

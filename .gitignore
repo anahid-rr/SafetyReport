@@ -12,6 +12,8 @@ build/
 outputs/
 data/
 !data/**/.gitkeep
+!src/safety_triage/data/
+!src/safety_triage/data/*.py
 reports/results/*.jsonl
 reports/results/*.csv
 docs/

@@ -1,0 +1,161 @@
+{
+  "model": "gpt-5.4-mini",
+  "record_count": 90,
+  "sample_sha256": "0ad3ba31c32995a7732c075237b2316f0695a23344efac11824fab5473c4cf18",
+  "description": "Saved zero-shot, few-shot, and agentic evaluations on a shared held-out sample. The comparison does not call the model.",
+  "approaches": [
+    {
+      "run_id": "zero_shot_20261108T053746Z",
+      "label": "Zero-shot baseline",
+      "sample_sha256": "0ad3ba31c32995a7732c075237b2316f0695a23344efac11824fab5473c4cf18",
+      "metrics": {
+        "record_count": 90,
+        "invalid_output_count": 0,
+        "fields": {
+          "event_title": {
+            "accuracy": 0.6222222222222222,
+            "macro_f1": 0.575670159515638,
+            "weighted_f1": 0.5734209016035179,
+            "unknown_label_count": 0,
+            "null_count": 0,
+            "valid_output_count": 90
+          },
+          "part_of_body_title": {
+            "accuracy": 0.8,
+            "macro_f1": 0.8088001223012664,
+            "weighted_f1": 0.7653109735489598,
+            "unknown_label_count": 0,
+            "null_count": 0,
+            "valid_output_count": 90
+          },
+          "nature_title": {
+            "accuracy": 0.7777777777777778,
+            "macro_f1": 0.6820769911092492,
+            "weighted_f1": 0.7492336989971398,
+            "unknown_label_count": 0,
+            "null_count": 0,
+            "valid_output_count": 90
+          }
+        },
+        "exact_match_count": 35,
+        "exact_match_rate": 0.3888888888888889,
+        "bootstrap_macro_f1_95_percent": {
+          "event_title": [
+            0.4579056264436236,
+            0.6541342685158615
+          ],
+          "part_of_body_title": [
+            0.7032741502789814,
+            0.8743113870831262
+          ],
+          "nature_title": [
+            0.5704516861612259,
+            0.7701144140994335
+          ]
+        }
+      }
+    },
+    {
+      "run_id": "few_shot_20261108T053748Z",
+      "label": "Few-shot baseline",
+      "sample_sha256": "0ad3ba31c32995a7732c075237b2316f0695a23344efac11824fab5473c4cf18",
+      "metrics": {
+        "record_count": 90,
+        "invalid_output_count": 0,
+        "fields": {
+          "event_title": {
+            "accuracy": 0.6333333333333333,
+            "macro_f1": 0.5827241070125321,
+            "weighted_f1": 0.5892143656470032,
+            "unknown_label_count": 0,
+            "null_count": 0,
+            "valid_output_count": 90
+          },
+          "part_of_body_title": {
+            "accuracy": 0.8202247191011236,
+            "macro_f1": 0.8303328313019546,
+            "weighted_f1": 0.809656057523961,
+            "unknown_label_count": 0,
+            "null_count": 1,
+            "valid_output_count": 90
+          },
+          "nature_title": {
+            "accuracy": 0.8111111111111111,
+            "macro_f1": 0.7615749467923382,
+            "weighted_f1": 0.7900847268673356,
+            "unknown_label_count": 0,
+            "null_count": 0,
+            "valid_output_count": 90
+          }
+        },
+        "exact_match_count": 36,
+        "exact_match_rate": 0.4,
+        "bootstrap_macro_f1_95_percent": {
+          "event_title": [
+            0.47570757744670783,
+            0.6668247536843848
+          ],
+          "part_of_body_title": [
+            0.7334701074787282,
+            0.8967517923245262
+          ],
+          "nature_title": [
+            0.6079557859037733,
+            0.8602300365291392
+          ]
+        }
+      }
+    },
+    {
+      "run_id": "agents_20261130T044037Z",
+      "label": "Agentic pipeline",
+      "sample_sha256": "0ad3ba31c32995a7732c075237b2316f0695a23344efac11824fab5473c4cf18",
+      "metrics": {
+        "record_count": 90,
+        "invalid_output_count": 0,
+        "fields": {
+          "event_title": {
+            "accuracy": 0.6222222222222222,
+            "macro_f1": 0.5449872317604876,
+            "weighted_f1": 0.5709203425773193,
+            "unknown_label_count": 0,
+            "null_count": 0,
+            "valid_output_count": 90
+          },
+          "part_of_body_title": {
+            "accuracy": 0.8426966292134831,
+            "macro_f1": 0.8480842257158047,
+            "weighted_f1": 0.8213266183845722,
+            "unknown_label_count": 0,
+            "null_count": 1,
+            "valid_output_count": 90
+          },
+          "nature_title": {
+            "accuracy": 0.7777777777777778,
+            "macro_f1": 0.6894258260717888,
+            "weighted_f1": 0.7506046020538774,
+            "unknown_label_count": 0,
+            "null_count": 0,
+            "valid_output_count": 90
+          }
+        },
+        "exact_match_count": 36,
+        "exact_match_rate": 0.4,
+        "bootstrap_macro_f1_95_percent": {
+          "event_title": [
+            0.41575587784308715,
+            0.6306041853590665
+          ],
+          "part_of_body_title": [
+            0.7392673567130089,
+            0.9182087333019074
+          ],
+          "nature_title": [
+            0.5682388800347725,
+            0.7855821328107819
+          ]
+        }
+      }
+    }
+  ]
+}

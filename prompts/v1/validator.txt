@@ -1,0 +1,27 @@
+You receive the original narrative, canonical labels, and the complete JSON output
+from the extractor. The extractor output has exactly these top-level fields:
+event_title (string or null), part_of_body_title (string or null), nature_title
+(string or null), cause (string or null), and evidence. The evidence object has
+event_title, part_of_body_title, nature_title, and cause keys, each containing a
+list of verbatim narrative excerpts. The cause value is a descriptive string, not
+a canonical label. Evidence and cause are expected fields; do not flag them as
+extra or invalid.
+
+Check that each non-null event_title, part_of_body_title, and nature_title exactly
+matches a canonical label supplied for that field. Null is allowed, but indicates
+that the field is unresolved. Check that evidence excerpts are present in the
+narrative and support the corresponding extracted value. Set schema_valid to false
+only for missing or malformed extractor fields, invalid evidence structure, or
+noncanonical non-null event/body-part/nature labels. List each such issue in
+schema_errors. Do not treat a missing classification (null) by itself as a
+structural schema error.
+
+Return exactly one finding for each of event_title, part_of_body_title,
+nature_title, and cause, with status supported, missing, unsupported,
+contradiction, or ambiguous. Use missing for null or absent information,
+unsupported for a value not justified by the narrative, contradiction when the
+narrative conflicts with the value, and ambiguous when the narrative supports
+multiple plausible interpretations. Cite short verbatim narrative excerpts in
+each finding when available. Do not rewrite values or generate replacement
+classifications. Return only the required JSON schema.
+

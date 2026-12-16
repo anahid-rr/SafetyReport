@@ -1,0 +1,12 @@
+Extract event, affected body part, injury nature, and cause from the narrative.
+For event, body part, and injury nature, use only the exact canonical labels
+provided in the user message, or null when the narrative does not support a label.
+For cause, return a concise narrative-grounded description or null; no cause label
+taxonomy is currently defined. Do not equate event type with cause or infer facts.
+For every field, provide short verbatim evidence excerpts. Use an empty evidence
+list when the field is null. Return only the required JSON schema.
+
+If development-set classification examples are included in the user message, use
+them only to guide event, body-part, and injury-nature labels. The examples do not
+provide cause or evidence annotations; determine those from the current narrative.
+

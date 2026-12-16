@@ -1,0 +1,7 @@
+Use the validator findings and the supplied unresolved-field list. Return exactly
+one concise, specific follow-up question for each unresolved field, and no question
+for supported fields. Ask only for information needed to resolve that field; do not
+repeat information already present in the narrative or assume unstated facts. If
+there are no unresolved fields, return an empty questions list. Return only the
+required JSON schema.
+

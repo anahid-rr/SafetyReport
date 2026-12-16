@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
 
+import pandas as pd
+
 from safety_triage.config import Settings
 from safety_triage.experiments.baseline.data import (
     FIELD_MAP,
@@ -14,7 +16,7 @@ from safety_triage.experiments.baseline.data import (
 )
 from safety_triage.experiments.baseline.output import create_run_directory
 from safety_triage.llm import LLMClient
-from safety_triage.llm.prompts import prompt_text
+from safety_triage.llm.prompts import prompt_text, select_few_shot_examples
 from safety_triage.models.agent_outputs import (
     AgentExtractionOutput,
     AgentField,
@@ -26,9 +28,91 @@ AGENT_FIELDS: tuple[AgentField, ...] = (
     "event_title",
     "part_of_body_title",
     "nature_title",
-    "cause",
 )
 UNRESOLVED_STATUSES = {"missing", "unsupported", "contradiction", "ambiguous"}
+
+
+def format_agent_examples(examples: pd.DataFrame) -> str:
+    """Format development examples for the extractor's three labeled fields."""
+    formatted = [
+        (
+            "Few-shot examples from the development set provide labels only for "
+            "event, body part, and injury nature."
+        )
+    ]
+    for _, row in examples.iterrows():
+        labels = {
+            field: str(row[column]) if pd.notna(row[column]) else None
+            for field, column in FIELD_MAP.items()
+        }
+        formatted.append(
+            f"Narrative:\n{row['FinalNarrative']}\n"
+            f"Classification labels:\n{_json_text(labels)}"
+        )
+    return "\n\n".join(formatted)
+
+
+def select_agent_examples(development: pd.DataFrame, count: int = 8) -> pd.DataFrame:
+    """Prioritize development examples that demonstrate grouping boundaries."""
+    if count <= 0:
+        return development.head(0).copy()
+
+    narrative = development["FinalNarrative"].fillna("").astype(str)
+    body_source = development["Part_of_Body_Title"].fillna("").astype(str)
+    nature_source = development["NatureTitle"].fillna("").astype(str)
+    boundary_masks = [
+        (
+            development["EventGroup"].eq("Struck")
+            & narrative.str.contains(r"caught|trapped|pinched|pinned|wedged", case=False)
+        ),
+        (
+            development["EventGroup"].eq("Fall")
+            & narrative.str.contains(r"fell|fall", case=False)
+            & narrative.str.contains(r"struck|hit|impact", case=False)
+        ),
+        (
+            development["BodyPartGroup"].eq("Head / Face")
+            & body_source.str.contains(r"\band\b", case=False)
+        ),
+        (
+            development["BodyPartGroup"].eq("Other / Multiple / Trunk")
+            & body_source.str.contains(r"jaw|chin", case=False)
+        ),
+        (
+            development["NatureGroup"].eq("Fracture")
+            & nature_source.str.contains(r"and|surface|wound|burn", case=False)
+            & narrative.str.contains(r"fractur", case=False)
+        ),
+    ]
+
+    selected: list[pd.DataFrame] = []
+    selected_ids: set[str] = set()
+    for mask in boundary_masks:
+        candidates = development.loc[mask].copy()
+        candidates = candidates[
+            ~candidates["ID"].astype(str).isin(selected_ids)
+        ].copy()
+        if candidates.empty:
+            continue
+        candidates["_narrative_length"] = (
+            candidates["FinalNarrative"].fillna("").astype(str).str.len()
+        )
+        example = candidates.sort_values("_narrative_length").iloc[[0]]
+        selected.append(example.drop(columns="_narrative_length"))
+        selected_ids.add(str(example.iloc[0]["ID"]))
+
+    if len(selected) < count:
+        for _, example in select_few_shot_examples(development, count=count).iterrows():
+            example_id = str(example["ID"])
+            if example_id not in selected_ids:
+                selected.append(example.to_frame().T)
+                selected_ids.add(example_id)
+            if len(selected) == count:
+                break
+
+    if not selected:
+        return development.head(0).copy()
+    return pd.concat(selected, ignore_index=True).head(count)
 
 
 def _json_text(value: object) -> str:
@@ -45,8 +129,9 @@ def _stage_error(result: dict[str, object], stage: str) -> str | None:
 class AgentPipeline:
     """Run the three agents in order using one shared LLM client."""
 
-    def __init__(self, client: LLMClient):
+    def __init__(self, client: LLMClient, extractor_examples: str = ""):
         self.client = client
+        self.extractor_examples = extractor_examples
         self.extractor_prompt = prompt_text("extractor.txt")
         self.validator_prompt = prompt_text("validator.txt")
         self.clarifier_prompt = prompt_text("clarifier.txt")
@@ -55,13 +140,23 @@ class AgentPipeline:
         self,
         narrative: str,
         labels_by_field: dict[str, list[str]],
+        extract_only: bool = False,
     ) -> dict[str, object]:
         stages: dict[str, dict[str, object]] = {}
         errors: list[str] = []
         label_block = canonical_label_block(labels_by_field)
+        extraction_input = "\n\n".join(
+            section
+            for section in (
+                self.extractor_examples,
+                label_block,
+                f"Narrative:\n{narrative}",
+            )
+            if section
+        )
         extraction_result = self.client.complete(
             self.extractor_prompt,
-            f"{label_block}\n\nNarrative:\n{narrative}",
+            extraction_input,
             response_model=AgentExtractionOutput,
             schema_name="agent_extraction",
         )
@@ -73,6 +168,18 @@ class AgentPipeline:
         extraction = AgentExtractionOutput.model_validate(
             extraction_result.get("parsed_output")
         ).model_dump(mode="json")
+        if extract_only:
+            return {
+                "status": "ok",
+                "errors": [],
+                "extraction": extraction,
+                "validation": None,
+                "label_schema_errors": [],
+                "clarification": None,
+                "follow_up_questions": [],
+                "stages": stages,
+            }
+
         validator_input = (
             f"Canonical labels:\n{_json_text(labels_by_field)}\n\n"
             f"Original narrative:\n{narrative}\n\n"
@@ -196,14 +303,21 @@ def _write_run_output(
     records,
     rows: list[dict[str, object]],
     prompts: str,
+    approach: str,
+    split: str,
+    extract_only: bool,
+    few_shot_example_ids: list[str],
 ) -> None:
     manifest = {
-        "approach": "agents",
+        "approach": approach,
+        "split": split,
+        "extract_only": extract_only,
         "model": settings.openai_model,
         "started_at": datetime.now(timezone.utc).isoformat(),
         "prompt_sha256": sha256(prompts.encode("utf-8")).hexdigest(),
         "sample_sha256": sha256(records.to_csv(index=False).encode("utf-8")).hexdigest(),
         "record_count": len(rows),
+        "few_shot_example_ids": few_shot_example_ids,
     }
     (run_directory / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     with (run_directory / "predictions.jsonl").open("w", encoding="utf-8") as handle:
@@ -214,27 +328,44 @@ def _write_run_output(
     )
 
 
-def run_agents(limit: int | None = None) -> Path:
-    """Run the sequential pipeline on the held-out baseline records."""
+def run_agents(
+    limit: int | None = None,
+    few_shot: bool = False,
+    split: str = "held_out",
+    extract_only: bool = False,
+) -> Path:
+    """Run the extractor or sequential pipeline on the requested split."""
     settings = Settings()
-    _, records, labels = load_baseline_data(limit)
+    development, records, labels = load_baseline_data(limit, split=split)
     labels_by_field = labels_by_output_field(labels)
-    pipeline = AgentPipeline(LLMClient(settings))
+    examples = select_agent_examples(development) if few_shot else development.head(0)
+    example_prompt = format_agent_examples(examples) if few_shot else ""
+    if extract_only:
+        approach = "extractor_few_shot" if few_shot else "extractor"
+        client = LLMClient(settings, max_retries=1)
+    else:
+        approach = "agents_few_shot" if few_shot else "agents"
+        client = LLMClient(settings)
+    pipeline = AgentPipeline(client, extractor_examples=example_prompt)
     run_directory = create_run_directory(
         settings,
-        "agents",
+        approach,
         datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"),
     )
 
     rows: list[dict[str, object]] = []
     for _, record in records.iterrows():
-        result = pipeline.run_record(str(record["FinalNarrative"]), labels_by_field)
+        result = pipeline.run_record(
+            str(record["FinalNarrative"]),
+            labels_by_field,
+            extract_only=extract_only,
+        )
         extraction = result.get("extraction")
         rows.append(
             {
                 "id": str(record["ID"]),
-                "approach": "agents",
-                "split": "held_out",
+                "approach": approach,
+                "split": split,
                 "ground_truth": {field: record[column] for field, column in FIELD_MAP.items()},
                 "predicted": extraction,
                 **result,
@@ -243,9 +374,19 @@ def run_agents(limit: int | None = None) -> Path:
             }
         )
 
-    prompts = (
-        f"{pipeline.extractor_prompt}\n\n{pipeline.validator_prompt}\n\n{pipeline.clarifier_prompt}"
+    prompts = f"{example_prompt}\n\n{pipeline.extractor_prompt}"
+    if not extract_only:
+        prompts = f"{prompts}\n\n{pipeline.validator_prompt}\n\n{pipeline.clarifier_prompt}"
+    _write_run_output(
+        run_directory,
+        settings,
+        records,
+        rows,
+        prompts,
+        approach,
+        split,
+        extract_only,
+        examples["ID"].astype(str).tolist(),
     )
-    _write_run_output(run_directory, settings, records, rows, prompts)
     print(f"Saved {len(rows)} agent pipeline predictions to {run_directory}")
     return run_directory
