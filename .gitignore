@@ -10,7 +10,7 @@ htmlcov/
 dist/
 build/
 outputs/
-data/
+data/preparing
 !data/**/.gitkeep
 !src/safety_triage/data/
 !src/safety_triage/data/*.py
@@ -20,4 +20,4 @@ docs/
 sql/
 runs/
 config
-
+scripts/

@@ -1,0 +1,30 @@
+{
+  "EventGroup": [
+    "Caught / Caught-between",
+    "Exposure / Contact",
+    "Fall",
+    "Other / Unspecified",
+    "Overexertion / Bodily Motion",
+    "Struck"
+  ],
+  "BodyPartGroup": [
+    "Arm",
+    "Back",
+    "Foot / Ankle",
+    "Hand / Wrist",
+    "Head / Face",
+    "Leg / Hip",
+    "Neck",
+    "Other / Multiple / Trunk",
+    "Shoulder"
+  ],
+  "NatureGroup": [
+    "Amputation / Avulsion",
+    "Burn / Corrosion",
+    "Cut / Laceration / Puncture",
+    "Exposure / Environmental",
+    "Fracture",
+    "Other / Traumatic",
+    "Sprain / Strain / Tear"
+  ]
+}

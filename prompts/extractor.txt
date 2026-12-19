@@ -26,7 +26,7 @@ present in the supplied canonical labels:
 - Body part: return the one canonical body-part group that best matches the
   primary/reportable injury described in the narrative. Jaw, chin, ears, and
   scalp map to Head / Face. Do not automatically use Other / Multiple / Trunk
-  just because a secondary injury
+  when a secondary injury
   in another region is mentioned. Use a specific group when the narrative
   supports one primary/reportable region; use injury severity and treatment
   details as evidence when the narrative distinguishes the primary injury.
