@@ -113,3 +113,9 @@ LIVE EXECUTION explicitly and submit an incident to run the existing
 extractor-validator-clarifier pipeline. Live mode requires the configured
 `OPENAI_API_KEY` and processed experiment data. Approach Comparison displays
 saved results for the same 90-record held-out sample.
+
+After a replay or live pipeline run completes, the dashboard displays a draft
+safety incident report with editable classifications, human-review status, the
+original narrative, and a printable preview. Use **Download report as PDF** to
+export the report; incident date and location show as “Not provided” when absent
+from the available pipeline data.

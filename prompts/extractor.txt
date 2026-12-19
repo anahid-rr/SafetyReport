@@ -23,11 +23,19 @@ present in the supplied canonical labels:
   not use Exposure / Contact when the narrative instead identifies a direct
   strike or trapping mechanism. Do not infer EventGroup from the injury nature;
   use Other / Unspecified when no listed event mechanism is supported.
-- Body part: identify all explicitly injured regions. Jaw, chin, ears, and
-  scalp map to Head / Face. If injuries span more than one canonical body-region
-  group, use Other / Multiple / Trunk rather than selecting the first or most
-  prominent region. Multiple named regions within the same canonical group,
-  such as multiple head regions, use that group.
+- Body part: return the one canonical body-part group that best matches the
+  primary/reportable injury described in the narrative. Jaw, chin, ears, and
+  scalp map to Head / Face. Do not automatically use Other / Multiple / Trunk
+  just because a secondary injury
+  in another region is mentioned. Use a specific group when the narrative
+  supports one primary/reportable region; use injury severity and treatment
+  details as evidence when the narrative distinguishes the primary injury.
+  Use Other / Multiple / Trunk for a trunk, multiple-body-part, or unspecified
+  category when no single primary region is supported. If multiple substantial
+  injuries are presented without a supported primary region, use Other /
+  Multiple / Trunk rather than arbitrarily choosing one. Multiple named
+  regions within the same canonical group, such as multiple head regions, use
+  that group.
 - Nature: when multiple injury types are explicitly stated, use this precedence:
   Fracture, Amputation / Avulsion, Cut / Laceration / Puncture,
   Burn / Corrosion, Sprain / Strain / Tear, Exposure / Environmental, then
@@ -42,14 +50,31 @@ Keep the classification fields distinct:
 - part_of_body_title identifies the body region explicitly injured
 - nature_title describes the injury or illness, not the event or body location
 
+The following development-set examples demonstrate the project's body-part
+labels. They are examples of the dataset's coding convention, not a medical
+priority rule:
+- Narrative: An employee tripped over an area rug and fell, resulting in a
+  broken right shoulder.
+  part_of_body_title: Shoulder
+- Narrative: An employee fell from scaffolding and required surgery for a
+  neck injury.
+  part_of_body_title: Neck
+- Narrative: An employee fell from a ladder, struck their head and back, and
+  was hospitalized with a head laceration and broken vertebrae.
+  part_of_body_title: Back
+- Narrative: An employee fell from a ladder and sustained a head laceration
+  requiring stitches and a fractured arm.
+  part_of_body_title: Other / Multiple / Trunk
+
 Choose a classification only when the narrative supports it. If the narrative
-does not identify the field, or multiple canonical labels remain plausible from
-the stated facts, return null for that classification. Do not infer missing facts,
-resolve ambiguity by guessing, or treat a plausible injury detail as proof of a
-particular dataset label. For multiple injured body regions, use Other / Multiple / Trunk when the
-narrative supports injuries across distinct canonical body-region groups.
-Use null only when the narrative does not support a classification or leaves
-multiple labels equally plausible.
+does not identify the field, or multiple canonical labels remain plausible and
+no multi-region category is supported, return null for that classification. Do
+not infer missing facts, resolve ambiguity by guessing, or treat a plausible
+injury detail as proof of a particular dataset label. For multiple injured
+body regions, use Other / Multiple / Trunk when no single primary/reportable
+region is supported by the narrative. Do not infer a hidden source code; use
+null when the project label cannot be supported from the narrative and these
+rules.
 
 Return only the three classification fields in the required JSON schema. Do not
 include evidence, explanations, or extra fields. If development-set examples are
